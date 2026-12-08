@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><title>Викторина • Встреча партнёров</title>
+<style>
+:root{color-scheme:dark;--base:#031813;--surface:#0c2821;--ink:#f3fff7;--hint:#b4d2c4;--lime:#bffb70;--gold:#ffdf91;--line:#386454;--green:#124b38}*{box-sizing:border-box}
+body{margin:0;min-height:100dvh;color:var(--ink);font:1rem/1.5 system-ui,sans-serif;background:radial-gradient(ellipse at 92% -12%,#296149 0,transparent 58%),radial-gradient(ellipse at 0% 104%,#103a2d 0,transparent 52%),var(--base)}
+main{max-width:48rem;margin:auto;padding:clamp(1.25rem,5vw,4rem) clamp(1.1rem,5vw,3rem)}body.screen main{max-width:78rem}h1{font-size:clamp(2rem,6vw,4rem);line-height:1.04;letter-spacing:-.043em;margin:.45em 0;max-width:21ch}body.screen h1{font-size:clamp(2.5rem,5.8vw,5.7rem)}p{margin:0 0 1rem;color:var(--hint)}.event{display:flex;align-items:center;justify-content:space-between;gap:.8rem;border-bottom:1px solid var(--line);padding-bottom:1.05rem;font-weight:650}.event span:last-child{color:var(--gold);font-size:.875rem;text-align:right}.eyebrow{margin:1.55rem 0 0;color:var(--lime);font-weight:750}.stage{display:grid;gap:.75rem;margin:1.1rem 0}.choice{width:100%;text-align:left;display:flex;align-items:center;gap:.85rem;padding:.78rem .9rem;border:1px solid var(--line);border-radius:1rem;background:var(--surface);color:var(--ink);font:inherit;min-height:3.5rem}.choice b{border-radius:999px;background:var(--green);display:grid;place-items:center;min-width:2.05rem;height:2.05rem;color:#d9ffca}.choice strong{margin-inline-start:auto;white-space:nowrap}button{cursor:pointer}button:disabled{cursor:default}button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offset:3px}.choice.selected,.choice.correct{border-color:var(--lime);background:#193b26}.choice.correct b{color:#0a1f11;background:var(--lime)}.meter{height:.35rem;width:100%;accent-color:var(--lime);margin-top:.15rem}.settings,.links{display:flex;flex-wrap:wrap;gap:.65rem;margin:1rem 0}.act,.links a{padding:.68rem .95rem;color:var(--ink);border:1px solid var(--line);border-radius:999px;font:inherit;background:var(--surface);text-decoration:none}.act.next{background:var(--lime);color:#152210;border-color:transparent;font-weight:740}body.screen .choice{font-size:clamp(1.15rem,2.4vw,2rem);padding:.55em .75em;min-height:2.6em}.lobby{display:flex;flex-wrap:wrap;gap:clamp(1rem,5vw,4rem);align-items:center}.lobby img{width:clamp(145px,26vw,245px);aspect-ratio:1;border:8px solid white;border-radius:1rem;background:white}.badge{display:inline-block;border:1px solid var(--line);border-radius:999px;padding:.32rem .8rem;font-weight:650}.feedback{min-height:1.5rem;color:var(--gold)}.screen .stage{max-width:52rem}button.choice:not(:disabled):hover,.links a:hover{border-color:var(--lime)}.guest .eyebrow{margin-top:2rem}
+</style></head>
+<body class="guest"><main><header class="event"><span>Встреча Сбера с партнёрами</span><span>Пробная викторина</span></header>
+<p class="eyebrow" id="tag">Вопрос 01</p>
+<div id="content"><h1>Подключаемся…</h1></div>
+<p class="feedback" id="feedback" aria-live="polite"></p>
+</main>
+<script src="./config.js"></script><script>
+const role="guest", root=document.getElementById("content"), feedback=document.getElementById("feedback");
+let hostCode='';
+if(role==='host'){
+  try {
+    const m=location.hash.match(/^#([A-Za-z0-9_-]{32,100})$/);
+    if(m){hostCode=m[1];history.replaceState(null,'',location.pathname);sessionStorage.setItem('trial-quiz-host',hostCode);}
+    if(!hostCode)hostCode=sessionStorage.getItem('trial-quiz-host')||'';
+  }catch{}
+}
+async function call(action,value){
+  if(!window.QUIZ_API)throw Error('Сервер викторины ещё не подключён.');
+  const r=await fetch(window.QUIZ_API,{method:'POST',headers:{'content-type':'application/json'},cache:'no-store',credentials:'omit',body:JSON.stringify({action,...value})});
+  const data=await r.json();if(!r.ok||data.error)throw Error(data.error||'Нет связи с викториной.');return data;
+}
+let state,busy=false,fetching=false,last='',v='';
+if(role==='guest'){try{v=localStorage.getItem('trial-quiz-voter')||crypto.randomUUID();localStorage.setItem('trial-quiz-voter',v)}catch{v=crypto.randomUUID()}}
+function elem(tag,copy,cls){const e=document.createElement(tag);if(copy!=null)e.textContent=copy;if(cls)e.className=cls;return e}
+function act(copy,fn,main){const e=elem('button',copy,'act'+(main?' next':''));e.type='button';e.onclick=fn;return e}
+function render(){
+  const s=state;
+  const key=JSON.stringify(s);
+  if(key===last)return;last=key;
+  root.replaceChildren();
+  if(s.phase==='lobby'){
+    const ready=elem('div',null,'lobby'), copy=elem('div'); copy.append(elem('h1',role==='screen'?'Подключайтесь к викторине':role==='host'?'Всё готово к старту':'Вы на месте'),elem('p',role==='screen'?'Наведите камеру телефона на QR-код.':role==='host'?'Откройте экран зала, затем запустите пробный вопрос.':'Вопрос появится, когда ведущий его откроет.'));
+    ready.append(copy);if(role==='screen'){const qr=elem('img');qr.src='./qr.svg';qr.alt='QR-код для входа в викторину';ready.append(qr)}root.append(ready);
+  }else{
+    root.append(elem('h1',s.question));
+    if(role!=='guest')root.append(elem('p','Ответили: '+s.total,'badge'));
+    if(role==='guest'&&s.selected!=null)root.append(elem('p','Ответ принят.','badge'));
+    if(role==='guest'&&s.phase==='closed'&&s.selected==null)root.append(elem('p','Голосование завершено.'));
+    const opts=elem('div',null,'stage');
+    s.choices.forEach((c,i)=>{
+      const isGuestButton=role==='guest'&&s.phase==='open'&&s.selected==null, percent=s.total&&s.counts?Math.round(s.counts[i]*100/s.total):0;
+      const row=elem(isGuestButton?'button':'div',null,'choice'+(s.selected===i?' selected':'')+(s.correct===i?' correct':''));
+      if(isGuestButton){row.type='button';row.onclick=()=>vote(i);}
+      row.append(elem('b','АБВГ'[i]),elem('span',c));
+      if(s.counts){row.append(elem('strong',s.counts[i]+' · '+percent+'%'));}
+      if(s.correct===i)row.append(elem('strong','✓ Верно'));
+      opts.append(row);
+    });
+    root.append(opts);
+  }
+  if(role==='host'){
+    const controls=elem('div',null,'settings');
+    const next={lobby:['Открыть вопрос','open'],open:['Закрыть голосование','closed'],closed:['Показать статистику','stats'],stats:['Показать правильный ответ','reveal']}[s.phase];
+    if(next)controls.append(act(next[0],()=>command(next[1]),true));
+    if(s.phase!=='lobby')controls.append(act('Новый раунд',()=>{if(confirm('Начать новый раунд без голосов прошлого прогона?'))command('lobby')}));
+    root.append(controls);
+  }
+}
+async function pull(){
+  if(fetching)return;fetching=true;
+  try{
+    const fresh=await call('state',{voter:v,...(role==='host'&&hostCode?{key:hostCode}:{})});
+    if(role==='host'&&!fresh.owner){root.replaceChildren(elem('h1','Нужна ссылка ведущего'),elem('p','Открой личную ссылку, которую получил в чате.'));return;}
+    if(state?.phase!==fresh.phase&&!busy)feedback.textContent='';
+    if(feedback.dataset.offline){feedback.textContent='';delete feedback.dataset.offline;}
+    state=fresh;render();
+  }catch{if(!busy){feedback.textContent=window.QUIZ_API?'Нет связи. Пытаемся подключиться снова…':'Викторина ещё не подключена.';feedback.dataset.offline='1'}}
+  finally{fetching=false}
+}
+async function post(kind,data){
+  if(busy)return;busy=true;feedback.textContent='';
+  try{
+    const result=await call(kind,{...data,...(kind==='host'?{key:hostCode}:{})});
+    if(kind==='vote'&&state.round===data.round){state={...state,selected:result.choice};render();}
+  }catch(e){feedback.textContent=e.message==='Failed to fetch'?'Нет связи. Попробуйте снова.':e.message}
+  finally{busy=false;await pull()}
+}
+function vote(choice){if(state?.phase==='open'&&state.selected==null)post('vote',{voter:v,choice,round:state.round})}
+function command(to){if(state)post('host',{from:state.phase,to,round:state.round})}
+pull();setInterval(()=>{if(!document.hidden)pull()},role==='guest'?2000+Math.random()*1000:1100);document.addEventListener('visibilitychange',()=>{if(!document.hidden)pull()});
+</script></body></html>

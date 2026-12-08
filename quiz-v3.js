@@ -34,9 +34,9 @@ function registration(){
    input.addEventListener('input',()=>{draft[field]=input.value;});label.append(input);form.append(label);
  }
  const label=el('label','','consent'), cb=el('input');cb.type='checkbox';cb.required=true;cb.checked=draft.consent;cb.addEventListener('change',()=>{draft.consent=cb.checked});
- label.append(cb,el('span','Согласен на использование фамилии и имени для викторины и их показ в зале, если я выиграю.'));form.append(label);
+ label.append(cb,el('span','Согласен на использование фамилии и имени для викторины и их показ на экране зала и телефонах зарегистрированных участников, если я выиграю.'));form.append(label);
  const go=el('button','Участвовать','act next');go.type='submit';form.append(go);
- form.addEventListener('submit',async e=>{e.preventDefault();if(busy)return;go.disabled=true;await post('register',{...draft,surname:draft.surname.trim(),name:draft.name.trim(),shareWinner:true,round:state.round});go.disabled=false;});
+ form.addEventListener('submit',async e=>{e.preventDefault();if(busy)return;go.disabled=true;await post('register',{...draft,surname:draft.surname.trim(),name:draft.name.trim(),shareWinner:true,notice:"registered-guests-v1",round:state.round});go.disabled=false;});
  section.append(form);return section;
 }
 function chart(s){

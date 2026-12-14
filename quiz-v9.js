@@ -71,47 +71,53 @@ function svg(tag,attributes={}){
 function heart(s){
  const card=el('section','','heart-card');
  if(!s.phrases.length){card.append(el('p','Пока нет ответов.'));return card;}
- const layer=svg('svg',{viewBox:'0 0 760 478',role:'img','aria-label':'Сердце, составленное из слов участников'});
+ const layer=svg('svg',{viewBox:'0 0 820 690',role:'img','aria-label':'Сердце, составленное из слов участников'});
  const phrases=svg('g');layer.append(phrases);card.append(layer);
- // Rows describe where the text goes. No silhouette, fill, or border is drawn.
- const rows=[
-  [37,[[183,264],[496,577]]],[62,[[138,298],[462,622]]],[89,[[108,331],[429,652]]],
-  [116,[[82,356],[404,678]]],[143,[[68,692]]],[170,[[60,700]]],[197,[[68,692]]],
-  [224,[[83,677]]],[251,[[104,656]]],[278,[[132,628]]],[305,[[168,592]]],
-  [332,[[207,553]]],[359,[[246,514]]],[386,[[287,473]]],[413,[[328,432]]],[438,[[356,404]]]
+ // Row widths follow the supplied silhouette. The text itself forms both lobes and the tip.
+ const profile=[
+  [[176,305],[515,644]],[[123,360],[460,697]],[[88,385],[435,732]],[[68,400],[420,752]],
+  [[49,771]],[[38,782]],[[31,789]],[[27,793]],[[27,793]],[[31,789]],[[37,783]],
+  [[48,772]],[[61,759]],[[76,744]],[[93,727]],[[113,707]],[[139,681]],[[165,655]],
+  [[190,630]],[[216,604]],[[249,571]],[[280,540]],[[313,507]],[[365,455]]
  ];
- const ink=['#d7ffc1','#9ee7bf','#edffc6','#ffd98c','#effff4','#b9f08f'];
- const slots=rows.flatMap(([y,spans])=>spans.flatMap(([from,to])=>Array.from({length:Math.max(1,Math.round((to-from)/(y===197?149:105)))},(_,i)=>{
-   const n=Math.max(1,Math.round((to-from)/(y===197?149:105))),w=(to-from)/n;
-   return {x:from+w*(i+.5),y,w:w-7};
+ const ink=['#d7ffc1','#bcefcf','#edffc6','#ffe3a3','#effff4','#c7f5a2'];
+ const rowRuns=profile.flatMap((intervals,row)=>intervals.map(([start,end])=>({
+  start,end,y:31+row*27.3,n:Math.max(1,Math.round((end-start)/113))
  })));
- const ordered=slots.map((p,i)=>({...p,i})).sort((a,b)=>Math.hypot((a.x-380)*.52,a.y-206)-Math.hypot((b.x-380)*.52,b.y-206));
- const counter=el('p','','heart-counter'), nav=el('div','','heart-nav');
- let page=0, pages=Math.ceil(s.phrases.length/slots.length);
+ const capacity=rowRuns.reduce((sum,row)=>sum+row.n,0);
+ const index=el('p','','heart-counter'), nav=el('div','','heart-nav');
+ let page=0, pages=Math.ceil(s.phrases.length/capacity);
  const quantity=s.phrases.reduce((sum,word)=>sum+(s.frequencies?.[word]||1),0);
  function draw(){
   phrases.replaceChildren();
-  const unique=s.phrases.slice(page*slots.length,(page+1)*slots.length);
-  for(const [rank,slot] of ordered.entries()){
-    const repeating=rank>=unique.length;
-    const value=unique[rank%unique.length];
-    const count=s.frequencies?.[value]||1;
-    const size=Math.max(10,Math.min(rank<7?27:23,slot.w/(Math.max(value.length,1)*.52),rank<7?22+Math.min(5,count-1):20));
-    const canvasText=svg('text',{x:slot.x,y:slot.y,fill:ink[(rank+slot.i)%ink.length],
-      opacity:repeating ? .68 : .99,'text-anchor':'middle','dominant-baseline':'central',
-      'font-size':size,textLength:slot.w,lengthAdjust:'spacingAndGlyphs',class:'heart-word'});
-    canvasText.textContent=value;
-    canvasText.style.setProperty('--delay',Math.min(1050,rank*17)+'ms');
-    canvasText.style.setProperty('--drift',(slot.x<380?-52:52)+'px');
-    phrases.append(canvasText);
+  const unique=s.phrases.slice(page*capacity,(page+1)*capacity);
+  let k=0;
+  for(const row of rowRuns){
+   const words=Array.from({length:row.n},(_,i)=>unique[(k+i)%unique.length].toLocaleUpperCase('ru-RU'));
+   const weights=words.map(word=>Math.max(3,Array.from(word).length)**.86);
+   const total=weights.reduce((sum,w)=>sum+w,0), gap=10, usable=row.end-row.start-gap*(row.n-1);
+   let x=row.start;
+   words.forEach((value,i)=>{
+    const w=usable*weights[i]/total, center=x+w/2;
+    const glyphs=Array.from(value).length, shortTip=row.y>650;
+    const size=Math.max(11, Math.min(shortTip?19:22,w/(Math.max(1,glyphs)*.46)));
+    const caption=svg('text',{x:center,y:row.y,fill:ink[(k+i)%ink.length],
+      opacity:k+i>=unique.length?.77:1,'text-anchor':'middle','dominant-baseline':'central',
+      'font-size':size,textLength:w,lengthAdjust:'spacingAndGlyphs',class:'heart-word'});
+    caption.textContent=value;
+    caption.style.setProperty('--delay',Math.min(1050,(k+i)*13)+'ms');
+    caption.style.setProperty('--drift',(center<410?-45:45)+'px');
+    phrases.append(caption);x+=w+gap;
+   });
+   k+=row.n;
   }
-  counter.textContent='Ответов: '+quantity+(pages>1?' · '+(page+1)+' / '+pages:'');
+  index.textContent='Ответов: '+quantity+(pages>1?' · '+(page+1)+' / '+pages:'');
  }
  const step=offset=>{page=(page+offset+pages)%pages;draw();};
  draw();
  if(pages>1&&role==='screen'&&!matchMedia('(prefers-reduced-motion: reduce)').matches)heartTimer=setInterval(()=>step(1),6800);
- if(pages>1)nav.append(button('‹',()=>step(-1)),counter,button('›',()=>step(1)));
- else nav.append(counter);
+ if(pages>1)nav.append(button('‹',()=>step(-1)),index,button('›',()=>step(1)));
+ else nav.append(index);
  if(role!=='screen')card.append(nav);
  return card;
 }
@@ -244,7 +250,7 @@ function render(){
    const controls=el('div','','settings');
    const item=(s.reflection?
      {open:['Закрыть приём ответов','closed'],closed:['Показать сердце','stats'],stats:['Показать победителя','final']}:
-     {lobby:['Открыть вопрос','open'],open:['Закрыть голосование','closed'],closed:['Показать статистику','stats'],stats:['Показать правильный ответ','reveal'],reveal:s.number<s.length?['Следующий вопрос','next']:['Открыть финальный вопрос','next']})[s.phase];
+     {lobby:['Открыть вопрос','open'],open:['Закрыть голосование','stats'],closed:['Показать статистику','stats'],stats:['Показать правильный ответ','reveal'],reveal:s.number<s.length?['Следующий вопрос','next']:['Открыть финальный вопрос','next']})[s.phase];
    const move=to=>post('host',{from:s.phase,to,round:s.round,number:s.number});
    if(item)controls.append(button(item[0],()=>move(item[1]),true));
    if(s.phase!=='lobby'||s.players>0)controls.append(button('Начать заново',()=>{if(confirm('Очистить регистрации и голоса текущей игры?'))move('reset');}));

@@ -26,7 +26,7 @@ async function call(action,data){
 }
 function registration(){
  const section=el('section','','form-wrap');
- section.append(el('h1','Представьтесь'),el('p','Это пробный прогон. Для теста можно использовать вымышленные фамилию и имя.'));
+ section.append(el('h1','Представьтесь'),el('p','Введите фамилию и имя, чтобы участвовать в викторине.'));
  const form=el('form');
  for(const [field,title] of [['surname','Фамилия'],['name','Имя']]){
    const label=el('label',title), input=el('input');input.name=field;input.autocomplete=field==='surname'?'family-name':'given-name';

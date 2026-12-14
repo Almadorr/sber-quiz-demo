@@ -40,3 +40,7 @@ body.clean-heart{background:#071d16}
 .screen .horizontal-chart{max-width:62rem}
 .screen .horizontal-chart .chart-label{font-size:clamp(1.05rem,2.1vw,1.8rem)}
 .screen .horizontal-chart .chart-row{padding:.75rem 1rem}
+
+/* Compact full-colour logo in the existing right-hand header slot. */
+.event .event-logo{display:block;flex:none;margin-inline-start:auto;width:clamp(6.6rem,18vw,8.5rem);height:auto;padding:.45rem .6rem;border-radius:.55rem;background:#fff;box-sizing:content-box}
+.screen .event .event-logo{width:clamp(7.7rem,11vw,10rem)}

@@ -26,6 +26,16 @@ body.screen:not(.clean-heart) .horizontal-chart>p.right-answer{font-size:clamp(1
  body.screen:not(.clean-heart) .lobby img{width:min(44vh,72vw)}
 }
 </style>
+<style id="hall-results-centered">
+body.screen:not(.clean-heart) main:has(#content>.horizontal-chart){display:flex;flex-direction:column;min-height:100vh;min-height:100dvh}
+body.screen:not(.clean-heart) main:has(#content>.horizontal-chart) :is(.event,#tag,#content){width:min(76vw,156vh);margin-inline:auto}
+body.screen:not(.clean-heart) main:has(#content>.horizontal-chart) #tag{margin-block-start:auto;padding-block-start:var(--hall-gap)}
+body.screen:not(.clean-heart) main:has(#content>.horizontal-chart) #content{margin-block-end:auto}
+body.screen:not(.clean-heart) main:has(#content>.horizontal-chart) #feedback:empty{display:none}
+@media (max-aspect-ratio: 6/5){
+ body.screen:not(.clean-heart) main:has(#content>.horizontal-chart) :is(.event,#tag,#content){width:100%}
+}
+</style>
 </head>
 <body class="screen" data-role="screen"><main><header class="event"><img class="event-logo" src="./sber-logo.svg" width="116" height="33" alt="Сбер"></header>
 <p class="eyebrow" id="tag">Экран зала</p><div id="content"><h1>Подключение…</h1><p class="connection-hint">Если подключение затянулось, отключите VPN и обновите страницу.</p></div>

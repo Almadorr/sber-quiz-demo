@@ -1,7 +1,32 @@
 <!doctype html><html lang="ru"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self'; connect-src https://xedgnpkbojumxnyftpbd.supabase.co; base-uri 'none'; form-action 'none'">
-<title>Викторина</title><link rel="stylesheet" href="./quiz-v2.css?v=2"><link rel="stylesheet" href="./quiz-v8.css?v=2"><script defer src="./quiz-v9.js?v=4"></script></head>
+<title>Викторина</title><link rel="stylesheet" href="./quiz-v2.css?v=2"><link rel="stylesheet" href="./quiz-v8.css?v=2"><script defer src="./quiz-v9.js?v=4"></script><style id="hall-fit">
+body.screen:not(.clean-heart){--hall-gap:clamp(7px,1.35vh,18px)}
+body.screen:not(.clean-heart) main{max-width:none;width:100%;margin:0 auto;padding:clamp(10px,2.1vh,28px) clamp(18px,4.2vw,100px)}
+body.screen:not(.clean-heart) .event{padding-bottom:clamp(4px,.9vh,13px)}
+body.screen:not(.clean-heart) .event .event-logo{width:clamp(82px,11vh,165px);padding:.26em .42em}
+body.screen:not(.clean-heart) #tag{font-size:clamp(14px,2.35vh,29px);line-height:1.15;margin:var(--hall-gap) 0}
+body.screen:not(.clean-heart) #content>h1{max-width:none;font-size:clamp(20px,min(3.9vw,5.6vh),72px);line-height:1.05;margin:0 0 var(--hall-gap);text-wrap:balance}
+body.screen:not(.clean-heart) .lobby{min-height:74vh;display:grid;grid-template-columns:1fr auto;gap:4vw;align-items:center;padding:0 4vw}
+body.screen:not(.clean-heart) .lobby h1{font-size:clamp(28px,min(5.5vw,10vh),124px);max-width:16ch;margin:0 0 .4em;line-height:1.02}
+body.screen:not(.clean-heart) .lobby p{font-size:clamp(17px,min(2.6vw,4.4vh),50px);line-height:1.15;color:#f5fff9;margin:0;max-width:29ch}
+body.screen:not(.clean-heart) .lobby img{display:block;width:min(61vh,40vw,760px);height:auto;max-width:100%;border:clamp(10px,1.7vh,25px) solid #fff;border-radius:clamp(7px,1.2vh,16px);background:#fff;image-rendering:pixelated}
+body.screen:not(.clean-heart) .question-only{min-height:71vh}
+body.screen:not(.clean-heart) .question-only h1{max-width:29ch;font-size:clamp(24px,min(6vw,10vh),120px);text-wrap:balance}
+body.screen:not(.clean-heart) .horizontal-chart{width:100%;max-width:none;margin:0;gap:var(--hall-gap)}
+body.screen:not(.clean-heart) .horizontal-chart .chart-row{gap:clamp(3px,.65vh,9px);padding:clamp(4px,1.03vh,15px) clamp(10px,1.4vw,25px);background:#12352f}
+body.screen:not(.clean-heart) .horizontal-chart .chart-row.correct-chart{background:#1e412a;border-color:#b7f571}
+body.screen:not(.clean-heart) .horizontal-chart .chart-label{font-size:clamp(14px,min(2.65vw,4.15vh),54px);line-height:1.12;gap:.55em}
+body.screen:not(.clean-heart) .horizontal-chart .track{height:clamp(4px,1.2vh,16px);background:#315349}
+body.screen:not(.clean-heart) .horizontal-chart>p.right-answer{font-size:clamp(14px,min(2.4vw,3.8vh),46px);line-height:1.1;margin:0;max-width:none}
+@media (max-aspect-ratio: 6/5){
+ body.screen:not(.clean-heart) .lobby{grid-template-columns:1fr;min-height:0;gap:16px;text-align:center;padding:0;justify-items:center}
+ body.screen:not(.clean-heart) .lobby h1,body.screen:not(.clean-heart) .lobby p{margin-inline:auto}
+ body.screen:not(.clean-heart) .lobby img{width:min(44vh,72vw)}
+}
+</style>
+</head>
 <body class="screen" data-role="screen"><main><header class="event"><img class="event-logo" src="./sber-logo.svg" width="116" height="33" alt="Сбер"></header>
 <p class="eyebrow" id="tag">Экран зала</p><div id="content"><h1>Подключение…</h1><p class="connection-hint">Если подключение затянулось, отключите VPN и обновите страницу.</p></div>
 <p class="feedback" id="feedback" aria-live="polite"></p></main></body></html>

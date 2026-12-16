@@ -36,6 +36,24 @@ body.screen:not(.clean-heart) main:has(#content>.horizontal-chart) #feedback:emp
  body.screen:not(.clean-heart) main:has(#content>.horizontal-chart) :is(.event,#tag,#content){width:100%}
 }
 </style>
+<style id="hall-center-v3">
+body.screen .question-only{justify-items:center;text-align:center}
+body.screen .question-only h1{margin-inline:auto;text-align:center}
+body.screen:not(.clean-heart) main:has(#content>.question-only) #tag{text-align:center}
+body.screen:not(.clean-heart) main:has(#content>.horizontal-chart){padding-block-end:clamp(16px,10vh,135px)}
+body.screen:not(.clean-heart) main:has(#content>.horizontal-chart) :is(.event,#tag,#content){width:min(64vw,130vh)}
+body.screen:not(.clean-heart) main:has(#content>.horizontal-chart) :is(#tag,#content>h1,.horizontal-chart>p.right-answer){text-align:center}
+body.screen:not(.clean-heart) main:has(#content>.final-wrap){display:flex;flex-direction:column;min-height:100vh;min-height:100dvh}
+body.screen:not(.clean-heart) main:has(#content>.final-wrap) :is(.event,#tag,#content){width:min(64vw,130vh);margin-inline:auto}
+body.screen:not(.clean-heart) main:has(#content>.final-wrap) #tag{text-align:center;margin-block-start:auto}
+body.screen:not(.clean-heart) main:has(#content>.final-wrap) #content{margin-block-end:auto}
+body.screen:not(.clean-heart) .final-wrap{text-align:center;padding:clamp(17px,3.8vh,55px);overflow-wrap:anywhere}
+body.screen:not(.clean-heart) .final-wrap h1{max-width:none;margin-inline:auto;font-size:clamp(25px,min(5.5vw,9vh),105px)}
+body.screen:not(.clean-heart) .final-wrap .points{font-size:clamp(18px,4vh,50px)}
+@media(max-aspect-ratio:6/5){
+ body.screen:not(.clean-heart) main:has(#content>:is(.horizontal-chart,.final-wrap)) :is(.event,#tag,#content){width:100%}
+}
+</style>
 </head>
 <body class="screen" data-role="screen"><main><header class="event"><img class="event-logo" src="./sber-logo.svg" width="116" height="33" alt="Сбер"></header>
 <p class="eyebrow" id="tag">Экран зала</p><div id="content"><h1>Подключение…</h1><p class="connection-hint">Если подключение затянулось, отключите VPN и обновите страницу.</p></div>
